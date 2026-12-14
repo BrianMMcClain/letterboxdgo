@@ -3,12 +3,15 @@ package main
 import (
 	"flag"
 	"fmt"
+	"log/slog"
 	"strings"
 
 	"github.com/brianmmcclain/letterboxdgo"
 )
 
 func main() {
+	slog.SetLogLoggerLevel(slog.LevelDebug)
+
 	slug := flag.String("slug", "", "Film slug (from URL)")
 	flag.Parse()
 
