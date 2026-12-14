@@ -46,7 +46,7 @@ func GetFilm(slug string) *Film {
 	f := new(Film)
 
 	slog.Debug("Sending request to get film", "slug", slug)
-	res, err := Get(fmt.Sprintf("https://letterboxd.com/film/%s", slug))
+	res, err := Get(fmt.Sprintf("https://letterboxd.com/film/%s/", slug))
 	if err != nil {
 		slog.Error("Error getting film", "slug", slug, "error", err)
 		os.Exit(1)
