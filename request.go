@@ -14,6 +14,8 @@ var MAX_RETRIES = 7              // Maximum number of retries for a request
 
 func Get(url string) (io.ReadCloser, error) {
 
+	slog.Debug("Constructing GET request", "url", url)
+
 	for i := 0; i < MAX_RETRIES; i++ {
 
 		// Send request
@@ -40,7 +42,7 @@ func Get(url string) (io.ReadCloser, error) {
 				slog.Debug("Hit rate limit, waiting...", "code", res.StatusCode, "message", res.Status, "try", i+1)
 				time.Sleep(REQ_DELAY)
 			} else {
-				slog.Debug("Non-200 response from GET request", "code", res.StatusCode, "message", res.Status, "try", i+1)
+				slog.Debug("Non-200 response from GET request", "url", url, "code", res.StatusCode, "message", res.Status, "try", i+1)
 				return nil, errors.New("non-200 response from GET request")
 			}
 		}
