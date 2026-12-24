@@ -4,7 +4,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"log/slog"
+	"net/url"
 	"os"
+	"path"
 	"sort"
 	"strconv"
 	"strings"
@@ -21,6 +23,8 @@ type DiaryEntry struct {
 	Rewatch     bool
 	Liked       bool
 	ReleaseYear int
+	URI         string
+	Tags        []string
 }
 
 type Film struct {
@@ -86,7 +90,7 @@ func GetDiary(user string) []*DiaryEntry {
 	pageCount := 0
 
 	slog.Debug("Sending request to get diary page")
-	res, err := Get(fmt.Sprintf("https://letterboxd.com/%s/diary/", user))
+	res, err := Get(fmt.Sprintf("https://letterboxd.com/%s/diary/films/page/1/", user))
 	if err != nil {
 		slog.Error("Error getting diary page", "error", err)
 		os.Exit(1)
@@ -120,7 +124,7 @@ func GetDiary(user string) []*DiaryEntry {
 
 func getDiaryPage(user string, page int) []*DiaryEntry {
 
-	url := fmt.Sprintf("https://letterboxd.com/%s/diary/films/page/%v", user, page)
+	url := fmt.Sprintf("https://letterboxd.com/%s/diary/films/page/%v/", user, page)
 	slog.Debug("Sending request to get diary page", "page", page)
 	res, err := Get(url)
 	if err != nil {
@@ -185,4 +189,13 @@ func getDiaryPage(user string, page int) []*DiaryEntry {
 	})
 
 	return entries
+}
+
+func SlugFromShortURI(uri string) string {
+	headers, _ := Head(uri)
+	u, err := url.Parse(headers["Location"][0])
+	if err != nil {
+		slog.Error("Error parsing short URI", "uri", uri)
+	}
+	return path.Base(u.Path)
 }
