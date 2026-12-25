@@ -6,7 +6,6 @@ import (
 	"log/slog"
 	"net/url"
 	"os"
-	"path"
 	"sort"
 	"strconv"
 	"strings"
@@ -193,9 +192,19 @@ func getDiaryPage(user string, page int) []*DiaryEntry {
 
 func SlugFromShortURI(uri string) string {
 	headers, _ := Head(uri)
+
 	u, err := url.Parse(headers["Location"][0])
 	if err != nil {
 		slog.Error("Error parsing short URI", "uri", uri)
 	}
-	return path.Base(u.Path)
+
+	// Some diary entry URLs include an extra level in the path
+	// (ie. "/user/film/some-film/1"), this indicates that
+	// the user logged the film multimple times. The film slug
+	// will always be the third item in the path.
+	slug := strings.Split(strings.Trim(u.Path, "/"), "/")[2]
+
+	slog.Debug("Got slug from URI", "uri", uri, "location", headers["Location"][0], "slug", slug)
+
+	return slug
 }
