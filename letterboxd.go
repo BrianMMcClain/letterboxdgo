@@ -18,6 +18,7 @@ type DiaryEntry struct {
 	Title       string
 	Slug        string
 	Date        time.Time
+	WatchedDate time.Time
 	Rating      int
 	Rewatch     bool
 	Liked       bool
