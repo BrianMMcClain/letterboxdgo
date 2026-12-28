@@ -25,5 +25,6 @@ go.work.sum
 .env
 
 stats.csv
+test.csv
 
 cmd/archive/letterboxd.zip
